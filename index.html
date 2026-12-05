@@ -39,6 +39,7 @@ a{color:var(--sea)}button,input,select,textarea{font:inherit;color:inherit}
 .tabs::-webkit-scrollbar{display:none}
 @media(max-width:600px){.sky{opacity:.28}}
 .tabs a{flex:none;text-decoration:none;color:#1b0b14;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.32);min-height:44px;display:flex;align-items:center}
+.top h1{padding-right:104px}.lang{position:absolute;top:16px;right:max(4vw,14px);display:flex;gap:4px;z-index:2}.lang button{min-width:44px;min-height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.32);font-weight:700;color:#1b0b14;cursor:pointer}.lang button[aria-pressed=true]{background:#1b0b14;color:#fff}
 .tabs a[aria-current=page]{background:#1b0b14;color:#fff}
 </style>
 <header class="top">
@@ -49,8 +50,9 @@ a{color:var(--sea)}button,input,select,textarea{font:inherit;color:inherit}
     <path d="M162 62 q-24 -4 -38 10 q18 -14 38 -6 q-16 -18 -36 -16 q22 0 36 12 q4 -20 22 -26 q-12 14 -18 26 q18 -12 38 -6 q-22 2 -36 10 q20 2 30 16 q-18 -12 -36 -14z"/></g>
   </svg>
   <div class="wrap">
+    <div class="lang" role="group" aria-label="Sprache / Language"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
     <h1>Leonida Companion</h1>
-    <p>Inoffizieller Begleiter für GTA VI · Daten Stand <span id="stand"></span></p>
+    <p id="sub"></p>
     <nav class="tabs" id="tabs"></nav>
   </div>
 </header>
@@ -78,7 +80,7 @@ ul{padding-left:20px;margin:6px 0}
 .src{font-size:13px;color:var(--mut);margin-top:6px}.src a{margin-right:8px}
 .empty{padding:16px;color:var(--mut)}
 </style>
-<main class="wrap" id="app"><p class="muted">Lade Daten …</p></main>
+<main class="wrap" id="app"><p class="muted"></p></main>
 
 <style>
 details.ch{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
@@ -109,7 +111,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 footer{padding:0 0 40px;font-size:13px;color:var(--mut)}
 </style>
 <div class="mask" id="mask" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
-<footer class="wrap">Fan-Projekt, nicht mit Rockstar Games oder Take-Two verbunden. Alle Angaben aus Community-Guides zusammengestellt und ohne Gewähr – jede Angabe nennt ihre Quellen.</footer>
+<footer class="wrap" id="foot"></footer>
 
 <script src="data.js"></script>
 <script>
@@ -120,6 +122,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let S = {done:{}, md:{}, sd:{}, ud:{}, vd:{}, xd:{}, spoiler:true, show:{}, filt:'offen', wq:'', vq:''};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+// i18n: Deutsch = Quelltext, Englisch über Wörterbuch. Datentexte: optional window.DB_EN (data.en.js), Deutsch-String -> Englisch.
+const UI = {"Inoffizieller Begleiter für GTA VI · Daten Stand": "Unofficial companion for GTA VI · data as of", "Fan-Projekt, nicht mit Rockstar Games oder Take-Two verbunden. Alle Angaben aus Community-Guides zusammengestellt und ohne Gewähr – jede Angabe nennt ihre Quellen.": "Fan project, not affiliated with Rockstar Games or Take-Two. All information compiled from community guides, without guarantee – every entry lists its sources.", "Lade Daten …": "Loading data …", "Story": "Story", "Verpassbar": "Missables", "Nebenmissionen": "Side missions", "Waffen": "Weapons", "Fahrzeuge": "Vehicles", "Geld": "Money", "Geheimnisse": "Secrets", "Info": "Info", "Kapitel": "Chapter", "Quellen": "Sources", "mehrere Quellen": "multiple sources", "1 Quelle": "1 source", "Quellen uneinig": "sources disagree", "Kein fester Story-Termin": "No fixed story deadline", "Weg, sobald du „{0}“ startest": "Gone as soon as you start “{0}”", "Nur während „{0}“": "Only during “{0}”", "Nur direkt nach „{0}“": "Only right after “{0}”", "JETZT": "NOW", "bald fällig": "due soon", "verpasst": "missed", "erledigt": "done", "offen": "open", "zeitlich offen": "no deadline", "Hinweis:": "Note:", "Point of No Return": "Point of No Return", "Geht verloren": "Lost", "Bleibt erhalten": "Kept", "Tipp:": "Tip:", "Story abgeschlossen": "Story complete", "Nach dem Abspann landest du vor Protective Custody. Verlorene Inhalte kommen nur über einen älteren Spielstand zurück.": "After the credits you land right before Protective Custody. Lost content only returns via an older save.", "Nächste Mission": "Next mission", "Nr.": "No.", "{0} offene Sache(n) – vor oder in dieser Mission erledigen": "{0} open item(s) – do before or during this mission", "Demnächst fällig": "Due soon", "Nichts Verpassbares an dieser Stelle bekannt.": "Nothing missable known at this point.", "Mission erledigt": "Mission done", "Ich bin bei:": "I’m at:", "(Spoiler)": "(spoiler)", "Spoilerschutz": "Spoiler protection", "anzeigen": "show", "Anzeigen": "Show", "{0} verpassbar": "{0} missable", "Offen": "Open", "Alle": "All", "Verpasst": "Missed", "Erledigt": "Done", "{0} Einträge, durch Spoilerschutz ausgeblendet.": "{0} entries hidden by spoiler protection.", "Nichts gefunden.": "Nothing found.", "Spoilerschutz.": "Spoiler protection.", "S&amp;F = zählt für die Trophäe Strangers and Freaks.": "S&amp;F = counts toward the Strangers and Freaks trophy.", "Trophäe: {0}": "Trophy: {0}", "nur {0}": "only {0}", "verpassbar": "missable", "Jederzeit": "Anytime", "Waffe oder Ort suchen": "Search weapon or location", "Unique- &amp; Legendary-Waffen": "Unique &amp; Legendary weapons", "Gratis-Funde und Sonderversionen. Abhaken, was du hast.": "Free finds and special versions. Tick off what you have.", "ab Kap. {0}": "from ch. {0}", "Waffe": "Weapon", "Preis": "Price", "Bezug": "Source", "gratis": "free", "Fahrzeug oder Ort suchen": "Search vehicle or location", "Eintrag aus Kapitel {0} – Spoilerschutz": "Entry from chapter {0} – spoiler protection", "Grundregeln": "Basic rules", "dein aktuelles Kapitel": "your current chapter", "Hehler": "Fences", "Kap.": "Ch.", "Drogen": "Drugs", "Schmuck": "Jewelry", "Markierte Scheine": "Marked bills", "Illegal Operations (Kapitel 1–3)": "Illegal Operations (chapters 1–3)", "Ort": "Location", "Beute": "Loot", "Geräumte Verstecke füllen sich mit der Zeit wieder auf; manche lassen Unique-Waffen oder Autos fallen.": "Cleared hideouts refill over time; some drop unique weapons or cars.", "sehr niedrig": "very low", "niedrig": "low", "mittel": "medium", "hoch": "high", "Allgemeine Tipps": "General tips", "Geheimnis ab Kapitel {0} – Spoilerschutz": "Secret from chapter {0} – spoiler protection", "jederzeit": "anytime", "Wo:": "Where:", "Belohnung:": "Reward:", "Einstellungen": "Settings", "Blendet Missionen, Verpassbares und Funde aus späteren Kapiteln aus.": "Hides missions, missables and finds from later chapters.", "Sprache": "Language", "Fortschritt sichern": "Back up progress", "Der Fortschritt liegt nur in diesem Browser. Zum Übertragen kopieren und auf dem anderen Gerät einfügen.": "Progress is stored only in this browser. To transfer it, copy it and paste it on the other device.", "Fortschritt kopieren": "Copy progress", "Einfügen &amp; laden": "Paste &amp; load", "Alles zurücksetzen": "Reset everything", "Hier erscheint bzw. hier einfügen …": "Appears here – or paste here …", "Kopiert": "Copied", "Ungültige Daten": "Invalid data", "Datenbasis": "Data basis", "Stand": "As of", "GTA VI ist am 19.11.2026 erschienen; die Community-Guides werden laufend korrigiert. Kennzeichnung:": "GTA VI was released on 19 Nov 2026; community guides are being corrected continuously. Labels:", "Achtung bei „{0}“": "Careful with “{0}”", "Point of No Return.": "Point of No Return.", "Verloren geht:": "Lost:", "Noch offen und danach nicht mehr möglich:": "Still open and impossible afterwards:", "Tipp: Vorher manuell in einem eigenen Slot speichern.": "Tip: save manually in a separate slot first.", "Trotzdem abhaken": "Tick anyway", "Abbrechen": "Cancel", "Alles zurücksetzen?": "Reset everything?", "Der gesamte Fortschritt in diesem Browser wird gelöscht.": "All progress in this browser will be deleted.", "Zurücksetzen": "Reset", "{0} erledigt": "{0} done", "Fahrzeug": "Vehicle", "Nebenjob": "Side job", "Nebenmission": "Side mission", "Trophäe": "Trophy", "Sammelobjekt": "Collectible", "Beziehung": "Relationship", "Nebenstory": "Side story", "Unique-Waffe": "Unique weapon", "(Name in Quellen verborgen)": "(name hidden in sources)"};
+const LG = () => S.lang || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+const t = s => LG() === 'en' ? (UI[s] ?? s) : s;
+const f = (s, ...a) => t(s).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const d = s => LG() === 'en' ? ((window.DB_EN && window.DB_EN[s]) ?? UI[s] ?? s) : s;
+const mon = s => LG() === 'en' ? String(s).replace(/(\d{1,3}(?:\.\d{3})*)(?:([–-])(\d{1,3}(?:\.\d{3})*))? \$/g, (_, a, dash, b) => '$' + a.replace(/\./g, ',') + (b ? dash + '$' + b.replace(/\./g, ',') : '')) : s;
+
 
 const M = D.missions.map((m, i) => ({nr:m[0], ch:m[1], id:m[2], name:m[3], c:m[4], note:m[5], i}));
 const byId = Object.fromEntries(M.map(m => [m.id, m]));
@@ -130,8 +140,8 @@ const TABS = [['story','Story'],['verpassbar','Verpassbar'],['neben','Nebenmissi
 const next = () => M.find(m => !S.done[m.id]) || null;
 const curCh = () => (next() || M[M.length-1]).ch;
 const hidden = ch => S.spoiler && ch > curCh() && !S.show[ch];
-const srcLinks = ids => '<div class="src">Quellen: ' + (ids||[]).map(k => D.SRC[k] ? `<a href="${esc(D.SRC[k][1])}" target="_blank" rel="noopener">${esc(D.SRC[k][0])}</a>` : '').join('') + '</div>';
-const confTag = c => c === 2 ? '<span class="tag t-ok">mehrere Quellen</span>' : c === 1 ? '<span class="tag">1 Quelle</span>' : c === 0 ? '<span class="tag t-amb">Quellen uneinig</span>' : '';
+const srcLinks = ids => '<div class="src">' + t('Quellen') + ': ' + (ids||[]).map(k => D.SRC[k] ? `<a href="${esc(D.SRC[k][1])}" target="_blank" rel="noopener">${esc(D.SRC[k][0])}</a>` : '').join('') + '</div>';
+const confTag = c => c === 2 ? `<span class="tag t-ok">${t('mehrere Quellen')}</span>` : c === 1 ? `<span class="tag">${t('1 Quelle')}</span>` : c === 0 ? `<span class="tag t-amb">${t('Quellen uneinig')}</span>` : '';
 const charTag = c => CHAR[c] ? `<span class="tag">${CHAR[c]}</span>` : '';
 
 function mStatus(x) {
@@ -150,82 +160,82 @@ function mStatus(x) {
 }
 const dlText = x => {
   const m = byId[x.dl];
-  if (!m) return 'Kein fester Story-Termin';
-  return {vor:`Weg, sobald du „${m.name}“ startest`, waehrend:`Nur während „${m.name}“`, nach:`Nur direkt nach „${m.name}“`}[x.kind] || '';
+  if (!m) return t('Kein fester Story-Termin');
+  return {vor:f('Weg, sobald du „{0}“ startest', m.name), waehrend:f('Nur während „{0}“', m.name), nach:f('Nur direkt nach „{0}“', m.name)}[x.kind] || '';
 };
 const ST = {now:['JETZT','t-red'], soon:['bald fällig','t-amb'], missed:['verpasst',''], done:['erledigt','t-ok'], open:['offen','t-sea'], frei:['zeitlich offen','t-sea']};
-const stTag = s => `<span class="tag ${ST[s][1]}">${ST[s][0]}</span>`;
+const stTag = s => `<span class="tag ${ST[s][1]}">${t(ST[s][0])}</span>`;
 
 function missableCard(x, compact) {
   const s = mStatus(x);
   return `<div class="row ${s==='done'?'isdone':''}">
-    <input type="checkbox" data-md="${esc(x.id)}" ${S.md[x.id]?'checked':''} aria-label="${esc(x.name)} erledigt">
-    <div class="bd"><b>${esc(x.name)}</b> ${stTag(s)} <span class="tag">${esc(x.cat)}</span>${compact?'':confTag(x.conf)}
+    <input type="checkbox" data-md="${esc(x.id)}" ${S.md[x.id]?'checked':''} aria-label="${esc(f('{0} erledigt', d(x.name)))}">
+    <div class="bd"><b>${esc(d(x.name))}</b> ${stTag(s)} <span class="tag">${esc(t(x.cat))}</span>${compact?'':confTag(x.conf)}
     <div class="muted">${esc(dlText(x))}</div>
-    <div>${esc(x.how)}</div>${x.note?`<div class="muted">Hinweis: ${esc(x.note)}</div>`:''}${compact?'':srcLinks(x.src)}</div></div>`;
+    <div>${esc(d(x.how))}</div>${x.note?`<div class="muted">${t('Hinweis:')} ${esc(d(x.note))}</div>`:''}${compact?'':srcLinks(x.src)}</div></div>`;
 }
 
 function ponrBlock(id) {
   const p = D.ponr[id]; if (!p) return '';
-  return `<div class="warn">Point of No Return – Kapitel ${p.ch}</div>
-  <div class="ponr"><p style="margin-top:0">${esc(p.text)}</p>
-   <div class="cols"><div><b>Geht verloren</b><ul class="lost">${p.lost.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
-   <div><b>Bleibt erhalten</b><ul class="keep">${p.keep.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div></div>
-   <p><b>Tipp:</b> ${esc(p.tip)}</p>${confTag(p.conf)}${srcLinks(p.src)}</div>`;
+  return `<div class="warn">Point of No Return – ${t('Kapitel')} ${p.ch}</div>
+  <div class="ponr"><p style="margin-top:0">${esc(d(p.text))}</p>
+   <div class="cols"><div><b>${t('Geht verloren')}</b><ul class="lost">${p.lost.map(l=>`<li>${esc(d(l))}</li>`).join('')}</ul></div>
+   <div><b>${t('Bleibt erhalten')}</b><ul class="keep">${p.keep.map(l=>`<li>${esc(d(l))}</li>`).join('')}</ul></div></div>
+   <p><b>${t('Tipp:')}</b> ${esc(d(p.tip))}</p>${confTag(p.conf)}${srcLinks(p.src)}</div>`;
 }
 
 function vStory() {
   const n = next();
   let h = '';
   if (!n) {
-    h += `<section class="card next"><div class="hd"><div class="eyebrow">Story abgeschlossen</div><h2>Free Roam</h2><p class="muted">Nach dem Abspann landest du vor Protective Custody. Verlorene Inhalte kommen nur über einen älteren Spielstand zurück.</p></div></section>`;
+    h += `<section class="card next"><div class="hd"><div class="eyebrow">${t('Story abgeschlossen')}</div><h2>Free Roam</h2><p class="muted">${t('Nach dem Abspann landest du vor Protective Custody. Verlorene Inhalte kommen nur über einen älteren Spielstand zurück.')}</p></div></section>`;
   } else {
     const now = D.missables.filter(x => mStatus(x) === 'now');
     const soon = D.missables.filter(x => mStatus(x) === 'soon');
-    h += `<section class="card next"><div class="hd"><div class="eyebrow">Nächste Mission · Kapitel ${n.ch}: ${esc(chName[n.ch])} · Nr. ${n.nr}/91</div>
-      <h2>${esc(n.name)}</h2>${charTag(n.c)}<div class="muted">${esc(n.note)}</div></div>
+    h += `<section class="card next"><div class="hd"><div class="eyebrow">${t('Nächste Mission')} · ${t('Kapitel')} ${n.ch}: ${esc(chName[n.ch])} · ${t('Nr.')} ${n.nr}/91</div>
+      <h2>${esc(d(n.name))}</h2>${charTag(n.c)}<div class="muted">${esc(d(n.note))}</div></div>
       ${ponrBlock(n.id)}
-      ${now.length ? `<div class="warn">${now.length} offene Sache${now.length>1?'n':''} – vor oder in dieser Mission erledigen</div>${now.map(x=>missableCard(x,true)).join('')}` : ''}
-      ${soon.length ? `<div class="ponr"><b>Demnächst fällig</b></div>${soon.map(x=>missableCard(x,true)).join('')}` : ''}
-      ${!now.length && !soon.length && !D.ponr[n.id] ? '<div class="ponr muted">Nichts Verpassbares an dieser Stelle bekannt.</div>' : ''}
-      <div class="btns"><button class="btn pri" data-finish="${esc(n.id)}">Mission erledigt</button>
-      <label class="muted" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Ich bin bei:
-      <select id="jump">${M.map(m=>`<option value="${m.i}" ${m.i===n.i?'selected':''}>${m.nr}. ${hidden(m.ch)?'Kapitel '+m.ch+' (Spoiler)':esc(m.name)}</option>`).join('')}</select></label></div></section>`;
+      ${now.length ? `<div class="warn">${f('{0} offene Sache(n) – vor oder in dieser Mission erledigen', now.length)}</div>${now.map(x=>missableCard(x,true)).join('')}` : ''}
+      ${soon.length ? `<div class="ponr"><b>${t('Demnächst fällig')}</b></div>${soon.map(x=>missableCard(x,true)).join('')}` : ''}
+      ${!now.length && !soon.length && !D.ponr[n.id] ? `<div class="ponr muted">${t('Nichts Verpassbares an dieser Stelle bekannt.')}</div>` : ''}
+      <div class="btns"><button class="btn pri" data-finish="${esc(n.id)}">${t('Mission erledigt')}</button>
+      <label class="muted" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${t('Ich bin bei:')}
+      <select id="jump">${M.map(m=>`<option value="${m.i}" ${m.i===n.i?'selected':''}>${m.nr}. ${hidden(m.ch)?t('Kapitel')+' '+m.ch+' '+t('(Spoiler)'):esc(d(m.name))}</option>`).join('')}</select></label></div></section>`;
   }
   for (const [ch, title] of D.chapters) {
     const ms = M.filter(m => m.ch === ch), dn = ms.filter(m => S.done[m.id]).length;
-    if (hidden(ch)) { h += `<details class="ch"><summary><h3>Kapitel ${ch}</h3><span class="muted">Spoilerschutz</span></summary><div class="row"><button class="btn" data-reveal="${ch}">Kapitel ${ch} anzeigen</button></div></details>`; continue; }
-    h += `<details class="ch" ${ch===curCh()?'open':''}><summary><h3>Kapitel ${ch}: ${esc(title)}</h3><span class="muted">${dn}/${ms.length}</span></summary>
+    if (hidden(ch)) { h += `<details class="ch"><summary><h3>${t('Kapitel')} ${ch}</h3><span class="muted">${t('Spoilerschutz')}</span></summary><div class="row"><button class="btn" data-reveal="${ch}">${t('Kapitel')} ${ch} ${t('anzeigen')}</button></div></details>`; continue; }
+    h += `<details class="ch" ${ch===curCh()?'open':''}><summary><h3>${t('Kapitel')} ${ch}: ${esc(title)}</h3><span class="muted">${dn}/${ms.length}</span></summary>
       ${ms.map(m => { const cnt = S.done[m.id] ? 0 : D.missables.filter(x => x.dl === m.id && !S.md[x.id]).length;
-        return `<div class="row ${S.done[m.id]?'isdone':''} ${n&&m.id===n.id?'isnext':''}"><input type="checkbox" data-m="${m.id}" ${S.done[m.id]?'checked':''} aria-label="${esc(m.name)} erledigt"><span class="nr">${m.nr}</span>
-        <div class="bd"><b>${esc(m.name)}</b> ${charTag(m.c)}${D.ponr[m.id]?'<span class="tag t-red">Point of No Return</span>':''}${cnt?`<span class="tag t-amb">${cnt} verpassbar</span>`:''}<div class="muted">${esc(m.note)}</div></div></div>`; }).join('')}
+        return `<div class="row ${S.done[m.id]?'isdone':''} ${n&&m.id===n.id?'isnext':''}"><input type="checkbox" data-m="${m.id}" ${S.done[m.id]?'checked':''} aria-label="${esc(f('{0} erledigt', d(m.name)))}"><span class="nr">${m.nr}</span>
+        <div class="bd"><b>${esc(d(m.name))}</b> ${charTag(m.c)}${D.ponr[m.id]?'<span class="tag t-red">Point of No Return</span>':''}${cnt?`<span class="tag t-amb">${f('{0} verpassbar', cnt)}</span>`:''}<div class="muted">${esc(d(m.note))}</div></div></div>`; }).join('')}
       <div class="row">${srcLinks(D.missionSrc)}</div></details>`;
   }
   return h;
 }
 
 function vMiss() {
-  const f = S.filt;
-  let h = `<div class="chips">${[['offen','Offen'],['alle','Alle'],['missed','Verpasst'],['done','Erledigt']].map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>`;
+  const fl = S.filt;
+  let h = `<div class="chips">${[['offen','Offen'],['alle','Alle'],['missed','Verpasst'],['done','Erledigt']].map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${t(l)}</button>`).join('')}</div>`;
   for (const [ch, title] of D.chapters) {
     let xs = D.missables.filter(x => x.ch === ch);
-    xs = xs.filter(x => { const s = mStatus(x); return f==='alle' || (f==='offen' && !['done','missed'].includes(s)) || s===f; });
+    xs = xs.filter(x => { const s = mStatus(x); return fl==='alle' || (fl==='offen' && !['done','missed'].includes(s)) || s===fl; });
     if (!xs.length) continue;
-    if (hidden(ch)) { h += `<div class="card"><h3>Kapitel ${ch}</h3><p class="muted">${xs.length} Einträge, durch Spoilerschutz ausgeblendet.</p><button class="btn" data-reveal="${ch}">Anzeigen</button></div>`; continue; }
-    h += `<section class="card" style="padding:0"><div style="padding:14px 16px"><h3>Kapitel ${ch}: ${esc(title)}</h3></div>${xs.map(x=>missableCard(x)).join('')}</section>`;
+    if (hidden(ch)) { h += `<div class="card"><h3>${t('Kapitel')} ${ch}</h3><p class="muted">${f('{0} Einträge, durch Spoilerschutz ausgeblendet.', xs.length)}</p><button class="btn" data-reveal="${ch}">${t('Anzeigen')}</button></div>`; continue; }
+    h += `<section class="card" style="padding:0"><div style="padding:14px 16px"><h3>${t('Kapitel')} ${ch}: ${esc(title)}</h3></div>${xs.map(x=>missableCard(x)).join('')}</section>`;
   }
-  return h === '' ? '<p class="empty">Nichts gefunden.</p>' : h;
+  return h === '' ? `<p class="empty">${t('Nichts gefunden.')}</p>` : h;
 }
 
 function vSide() {
-  let h = '<p class="muted">S&amp;F = zählt für die Trophäe Strangers and Freaks.</p>';
+  let h = `<p class="muted">${t('S&amp;F = zählt für die Trophäe Strangers and Freaks.')}</p>`;
   for (const ch of [0,1,2,3,4]) {
     const gs = D.side.filter(g => g.ch === ch); if (!gs.length) continue;
-    if (ch && hidden(ch)) { h += `<div class="card"><h3>Kapitel ${ch}</h3><p class="muted">Spoilerschutz.</p><button class="btn" data-reveal="${ch}">Anzeigen</button></div>`; continue; }
-    h += `<h3 style="font-size:26px;margin:18px 0 8px">${ch ? 'Kapitel ' + ch : 'Jederzeit'}</h3>`;
+    if (ch && hidden(ch)) { h += `<div class="card"><h3>${t('Kapitel')} ${ch}</h3><p class="muted">${t('Spoilerschutz.')}</p><button class="btn" data-reveal="${ch}">${t('Anzeigen')}</button></div>`; continue; }
+    h += `<h3 style="font-size:26px;margin:18px 0 8px">${ch ? t('Kapitel') + ' ' + ch : t('Jederzeit')}</h3>`;
     h += gs.map(g => `<section class="card" style="padding:0"><div style="padding:14px 16px 6px"><b style="font-size:18px">${esc(g.g)}</b><br>
-      ${g.sf?'<span class="tag t-sea">S&amp;F</span>':''}${g.trophy?`<span class="tag">Trophäe: ${esc(g.trophy)}</span>`:''}${g.ch_only?`<span class="tag">nur ${CHAR[g.ch_only]}</span>`:''}${g.miss?'<span class="tag t-red">verpassbar</span>':''}
-      ${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div>
+      ${g.sf?'<span class="tag t-sea">S&amp;F</span>':''}${g.trophy?`<span class="tag">${f('Trophäe: {0}', esc(d(g.trophy)))}</span>`:''}${g.ch_only?`<span class="tag">${f('nur {0}', CHAR[g.ch_only])}</span>`:''}${g.miss?`<span class="tag t-red">${t('verpassbar')}</span>`:''}
+      ${g.note?`<div class="muted">${esc(d(g.note))}</div>`:''}</div>
       ${g.m.map((m,i)=>{const k=g.g+'|'+i;return `<div class="row ${S.sd[k]?'isdone':''}"><input type="checkbox" data-sd="${esc(k)}" ${S.sd[k]?'checked':''} aria-label="${esc(m)}"><div class="bd"><b>${esc(m)}</b></div></div>`;}).join('')}</section>`).join('');
   }
   return h + srcLinks(D.sideSrc);
@@ -233,69 +243,78 @@ function vSide() {
 
 function vWeap() {
   const q = S.wq.trim().toLowerCase(), hit = s => !q || s.toLowerCase().includes(q);
-  let h = `<input class="search" id="wq" type="search" placeholder="Waffe oder Ort suchen" value="${esc(S.wq)}">`;
+  let h = `<input class="search" id="wq" type="search" placeholder="${esc(t('Waffe oder Ort suchen'))}" value="${esc(S.wq)}">`;
   const un = D.uniques.filter(u => hit(u.join(' ')));
-  if (un.length) h += `<section class="card" style="padding:0"><div style="padding:14px 16px 4px"><h3>Unique- &amp; Legendary-Waffen</h3><p class="muted">Gratis-Funde und Sonderversionen. Abhaken, was du hast.</p></div>
-    ${un.map(u=>`<div class="row ${S.ud[u[0]]?'isdone':''}"><input type="checkbox" data-ud="${esc(u[0])}" ${S.ud[u[0]]?'checked':''} aria-label="${esc(u[0])}"><div class="bd"><b>${esc(u[0])}</b> <span class="tag">${esc(u[1])}</span>${u[3]?`<span class="tag">ab Kap. ${u[3]}</span>`:''}${confTag(u[5])}<div>${esc(u[2])}</div>${srcLinks(u[4])}</div></div>`).join('')}</section>`;
+  if (un.length) h += `<section class="card" style="padding:0"><div style="padding:14px 16px 4px"><h3>${t('Unique- &amp; Legendary-Waffen')}</h3><p class="muted">${t('Gratis-Funde und Sonderversionen. Abhaken, was du hast.')}</p></div>
+    ${un.map(u=>`<div class="row ${S.ud[u[0]]?'isdone':''}"><input type="checkbox" data-ud="${esc(u[0])}" ${S.ud[u[0]]?'checked':''} aria-label="${esc(u[0])}"><div class="bd"><b>${esc(u[0])}</b> <span class="tag">${esc(d(u[1]))}</span>${u[3]?`<span class="tag">${f('ab Kap. {0}', u[3])}</span>`:''}${confTag(u[5])}<div>${esc(d(u[2]))}</div>${srcLinks(u[4])}</div></div>`).join('')}</section>`;
   for (const [cat, list] of Object.entries(D.weapons)) {
     const l = list.filter(w => hit(w.join(' ') + ' ' + cat)); if (!l.length) continue;
-    h += `<section class="card"><h3>${esc(cat)}</h3><table class="stack"><thead><tr><th>Waffe</th><th>Preis</th><th>Bezug</th></tr></thead><tbody>${l.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td class="p">${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join('')}</tbody></table></section>`;
+    h += `<section class="card"><h3>${esc(d(cat))}</h3><table class="stack"><thead><tr><th>${t('Waffe')}</th><th>${t('Preis')}</th><th>${t('Bezug')}</th></tr></thead><tbody>${l.map(w=>`<tr><td data-l="${esc(t('Waffe'))}"><b>${esc(d(w[0]))}</b></td><td class="p" data-l="${esc(t('Preis'))}">${esc(mon(t(w[1])))}</td><td data-l="${esc(t('Bezug'))}">${esc(d(w[2]))}</td></tr>`).join('')}</tbody></table></section>`;
   }
-  return h + `<p class="muted">${esc(D.weaponNote)}</p>` + srcLinks(D.weaponSrc);
+  return h + `<p class="muted">${esc(d(D.weaponNote))}</p>` + srcLinks(D.weaponSrc);
 }
 
 function vCars() {
   const q = S.vq.trim().toLowerCase();
   const vs = D.vehicles.filter(v => !q || (v.n+v.w+v.r).toLowerCase().includes(q));
-  return `<input class="search" id="vq" type="search" placeholder="Fahrzeug oder Ort suchen" value="${esc(S.vq)}"><p class="muted">${esc(D.vehicleNote)}</p>
-   <section class="card" style="padding:0">${vs.map(v => hidden(v.ch) ? `<div class="row"><div class="bd muted">Eintrag aus Kapitel ${v.ch} – Spoilerschutz</div></div>` :
-   `<div class="row ${S.vd[v.n]?'isdone':''}"><input type="checkbox" data-vd="${esc(v.n)}" ${S.vd[v.n]?'checked':''} aria-label="${esc(v.n)}"><div class="bd"><b>${esc(v.n)}</b> <span class="tag">ab Kap. ${v.ch}</span>${confTag(v.conf)}<div>${esc(v.w)}</div><div class="muted">${esc(v.r)}</div>${srcLinks(v.src)}</div></div>`).join('') || '<p class="empty">Nichts gefunden.</p>'}</section>`;
+  return `<input class="search" id="vq" type="search" placeholder="${esc(t('Fahrzeug oder Ort suchen'))}" value="${esc(S.vq)}"><p class="muted">${esc(d(D.vehicleNote))}</p>
+   <section class="card" style="padding:0">${vs.map(v => hidden(v.ch) ? `<div class="row"><div class="bd muted">${f('Eintrag aus Kapitel {0} – Spoilerschutz', v.ch)}</div></div>` :
+   `<div class="row ${S.vd[v.n]?'isdone':''}"><input type="checkbox" data-vd="${esc(v.n)}" ${S.vd[v.n]?'checked':''} aria-label="${esc(v.n)}"><div class="bd"><b>${esc(d(v.n))}</b> <span class="tag">${f('ab Kap. {0}', v.ch)}</span>${confTag(v.conf)}<div>${esc(d(v.w))}</div><div class="muted">${esc(d(v.r))}</div>${srcLinks(v.src)}</div></div>`).join('') || '<p class="empty">Nichts gefunden.</p>'}</section>`;
 }
 
 function vMoney() {
   const c = curCh();
-  let h = `<section class="card"><h3>Grundregeln</h3><ul>${D.moneyRules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>`;
+  let h = `<section class="card"><h3>${t('Grundregeln')}</h3><ul>${D.moneyRules.map(r=>`<li>${esc(d(r))}</li>`).join('')}</ul></section>`;
   for (const ch of [1,2,3,4]) {
     const ms = D.money.filter(m => m.ch === ch);
-    h += `<section class="card" style="padding:0;${ch===c?'outline:3px solid var(--sun)':''}"><div style="padding:14px 16px 4px"><h3>Kapitel ${ch}${ch===c?' – dein aktuelles Kapitel':''}</h3></div>
-      ${ms.map(m=>`<div class="row"><div class="bd"><b>${esc(m.n)}</b> <span class="tag t-sea">${esc(m.p)}</span>${m.t?`<div class="muted">${esc(m.t)}</div>`:''}${srcLinks(m.src)}</div></div>`).join('')}</section>`;
+    h += `<section class="card" style="padding:0;${ch===c?'outline:3px solid var(--sun)':''}"><div style="padding:14px 16px 4px"><h3>${t('Kapitel')} ${ch}${ch===c?' – '+t('dein aktuelles Kapitel'):''}</h3></div>
+      ${ms.map(m=>`<div class="row"><div class="bd"><b>${esc(d(m.n))}</b> <span class="tag t-sea">${esc(mon(d(m.p)))}</span>${m.t?`<div class="muted">${esc(d(m.t))}</div>`:''}${srcLinks(m.src)}</div></div>`).join('')}</section>`;
   }
-  h += `<section class="card"><h3>Hehler</h3><div class="scroll"><table><thead><tr><th>Hehler</th><th>Kap.</th><th>Drogen</th><th>Schmuck</th><th>Markierte Scheine</th></tr></thead><tbody>${D.fences.map(f=>`<tr>${f.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
-  <section class="card"><h3>Illegal Operations (Kapitel 1–3)</h3><table><thead><tr><th>Ort</th><th style="text-align:right">Beute</th></tr></thead><tbody>${D.illegalOps.map(o=>`<tr><td>${esc(o[0])}</td><td class="p">${esc(o[1])}</td></tr>`).join('')}</tbody></table><p class="muted">Geräumte Verstecke füllen sich mit der Zeit wieder auf; manche lassen Unique-Waffen oder Autos fallen.</p>${srcLinks(['gtaboss'])}</section>`;
+  h += `<section class="card"><h3>${t('Hehler')}</h3><div class="scroll"><table><thead><tr><th>${t('Hehler')}</th><th>${t('Kap.')}</th><th>${t('Drogen')}</th><th>${t('Schmuck')}</th><th>${t('Markierte Scheine')}</th></tr></thead><tbody>${D.fences.map(fr=>`<tr>${fr.map(x=>`<td>${esc(t(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section class="card"><h3>${t('Illegal Operations (Kapitel 1–3)')}</h3><table><thead><tr><th>${t('Ort')}</th><th style="text-align:right">${t('Beute')}</th></tr></thead><tbody>${D.illegalOps.map(o=>`<tr><td>${esc(o[0])}</td><td class="p">${esc(mon(o[1]))}</td></tr>`).join('')}</tbody></table><p class="muted">${t('Geräumte Verstecke füllen sich mit der Zeit wieder auf; manche lassen Unique-Waffen oder Autos fallen.')}</p>${srcLinks(['gtaboss'])}</section>`;
   return h;
 }
 
 function vSecret() {
-  return `<section class="card"><h3>Allgemeine Tipps</h3><ul>${D.secretTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
-  <section class="card" style="padding:0">${D.secrets.map(s => hidden(s.ch) ? `<div class="row"><div class="bd muted">Geheimnis ab Kapitel ${s.ch} – Spoilerschutz</div></div>` :
-  `<div class="row ${S.xd[s.n]?'isdone':''}"><input type="checkbox" data-xd="${esc(s.n)}" ${S.xd[s.n]?'checked':''} aria-label="${esc(s.n)}"><div class="bd"><b>${esc(s.n)}</b> <span class="tag">${s.ch?'ab Kap. '+s.ch:'jederzeit'}</span><div><b>Wo:</b> ${esc(s.w)}</div>${s.h?`<div>${esc(s.h)}</div>`:''}<div class="muted"><b>Belohnung:</b> ${esc(s.r)}</div>${srcLinks(s.src)}</div></div>`).join('')}</section>`;
+  return `<section class="card"><h3>${t('Allgemeine Tipps')}</h3><ul>${D.secretTips.map(x=>`<li>${esc(d(x))}</li>`).join('')}</ul></section>
+  <section class="card" style="padding:0">${D.secrets.map(s => hidden(s.ch) ? `<div class="row"><div class="bd muted">${f('Geheimnis ab Kapitel {0} – Spoilerschutz', s.ch)}</div></div>` :
+  `<div class="row ${S.xd[s.n]?'isdone':''}"><input type="checkbox" data-xd="${esc(s.n)}" ${S.xd[s.n]?'checked':''} aria-label="${esc(s.n)}"><div class="bd"><b>${esc(d(s.n))}</b> <span class="tag">${s.ch?f('ab Kap. {0}', s.ch):t('jederzeit')}</span><div><b>${t('Wo:')}</b> ${esc(d(s.w))}</div>${s.h?`<div>${esc(d(s.h))}</div>`:''}<div class="muted"><b>${t('Belohnung:')}</b> ${esc(d(s.r))}</div>${srcLinks(s.src)}</div></div>`).join('')}</section>`;
 }
 
 function vInfo() {
-  return `<section class="card"><h3>Einstellungen</h3>
-   <label class="row" style="border:0;padding:6px 0"><input type="checkbox" id="spoil" ${S.spoiler?'checked':''}><div class="bd"><b>Spoilerschutz</b><div class="muted">Blendet Missionen, Verpassbares und Funde aus späteren Kapiteln aus.</div></div></label></section>
-  <section class="card"><h3>Fortschritt sichern</h3><p class="muted">Der Fortschritt liegt nur in diesem Browser. Zum Übertragen kopieren und auf dem anderen Gerät einfügen.</p>
-   <div class="btns" style="padding:0 0 10px;border:0"><button class="btn" id="exp">Fortschritt kopieren</button><button class="btn" id="imp">Einfügen &amp; laden</button><button class="btn dng" id="rst">Alles zurücksetzen</button></div>
-   <textarea id="io" placeholder="Hier erscheint bzw. hier einfügen …"></textarea></section>
-  <section class="card"><h3>Datenbasis</h3><p>Stand ${esc(D.stand)}. GTA VI ist am 19.11.2026 erschienen; die Community-Guides werden laufend korrigiert. Kennzeichnung: <span class="tag t-ok">mehrere Quellen</span> <span class="tag">1 Quelle</span> <span class="tag t-amb">Quellen uneinig</span></p>
+  return `<section class="card"><h3>${t('Einstellungen')}</h3>
+   <div class="row" style="border:0;padding:6px 0;align-items:center"><div class="bd"><b>${t('Sprache')}</b></div><div class="chips" style="margin:0"><button class="chip" data-lang="de" aria-pressed="${LG()==='de'}">Deutsch</button><button class="chip" data-lang="en" aria-pressed="${LG()==='en'}">English</button></div></div>
+   <label class="row" style="border:0;padding:6px 0"><input type="checkbox" id="spoil" ${S.spoiler?'checked':''}><div class="bd"><b>${t('Spoilerschutz')}</b><div class="muted">${t('Blendet Missionen, Verpassbares und Funde aus späteren Kapiteln aus.')}</div></div></label></section>
+  <section class="card"><h3>${t('Fortschritt sichern')}</h3><p class="muted">${t('Der Fortschritt liegt nur in diesem Browser. Zum Übertragen kopieren und auf dem anderen Gerät einfügen.')}</p>
+   <div class="btns" style="padding:0 0 10px;border:0"><button class="btn" id="exp">${t('Fortschritt kopieren')}</button><button class="btn" id="imp">${t('Einfügen &amp; laden')}</button><button class="btn dng" id="rst">${t('Alles zurücksetzen')}</button></div>
+   <textarea id="io" placeholder="${esc(t('Hier erscheint bzw. hier einfügen …'))}"></textarea></section>
+  <section class="card"><h3>${t('Datenbasis')}</h3><p>${t('Stand')} ${esc(D.stand)}. ${t('GTA VI ist am 19.11.2026 erschienen; die Community-Guides werden laufend korrigiert. Kennzeichnung:')} ${confTag(2)} ${confTag(1)} ${confTag(0)}</p>
    <ul>${Object.values(D.SRC).map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>`;
 }
 
 const VIEWS = {story:vStory, verpassbar:vMiss, neben:vSide, waffen:vWeap, autos:vCars, geld:vMoney, geheim:vSecret, info:vInfo};
 const tabNow = () => { const t = location.hash.slice(1); return VIEWS[t] ? t : 'story'; };
 
+function applyLang() {
+  const g = LG();
+  document.documentElement.lang = g;
+  document.getElementById('sub').textContent = t('Inoffizieller Begleiter für GTA VI · Daten Stand') + ' ' + D.stand;
+  document.getElementById('foot').textContent = t('Fan-Projekt, nicht mit Rockstar Games oder Take-Two verbunden. Alle Angaben aus Community-Guides zusammengestellt und ohne Gewähr – jede Angabe nennt ihre Quellen.');
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === g));
+}
 function render(keepFocus) {
-  const t = tabNow();
-  document.getElementById('tabs').innerHTML = TABS.map(([k,l]) => `<a href="#${k}" ${k===t?'aria-current="page"':''}>${l}</a>`).join('');
+  applyLang();
+  const tb = tabNow();
+  document.getElementById('tabs').innerHTML = TABS.map(([k,l]) => `<a href="#${k}" ${k===tb?'aria-current="page"':''}>${t(l)}</a>`).join('');
   const app = document.getElementById('app');
   const fid = keepFocus && document.activeElement && document.activeElement.id;
-  app.innerHTML = VIEWS[t]();
+  app.innerHTML = VIEWS[tb]();
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
 }
 
 const mask = document.getElementById('mask'), dlg = document.getElementById('dlg');
 function ask(html, okLabel, onOk) {
-  dlg.innerHTML = html + `<div class="btns" style="padding:14px 0 0;border:0"><button class="btn dng" id="dOk">${esc(okLabel)}</button><button class="btn" id="dNo">Abbrechen</button></div>`;
+  dlg.innerHTML = html + `<div class="btns" style="padding:14px 0 0;border:0"><button class="btn dng" id="dOk">${esc(t(okLabel))}</button><button class="btn" id="dNo">${t('Abbrechen')}</button></div>`;
   mask.classList.add('on');
   document.getElementById('dOk').onclick = () => { mask.classList.remove('on'); onOk(); };
   document.getElementById('dNo').onclick = () => mask.classList.remove('on');
@@ -309,8 +328,8 @@ function finish(id, cb) {
   const done = () => { S.done[id] = true; save(); render(); if (cb) window.scrollTo(0, 0); };
   if (!open.length && !D.ponr[id]) return done();
   const m = byId[id];
-  ask(`<h3>Achtung bei „${esc(m.name)}“</h3>${D.ponr[id]?`<p><b>Point of No Return.</b> Verloren geht: ${D.ponr[id].lost.map(esc).join(', ')}.</p>`:''}
-    ${open.length?`<p>Noch offen und danach nicht mehr möglich:</p><ul>${open.map(x=>`<li>${esc(x.name)}</li>`).join('')}</ul>`:''}<p class="muted">Tipp: Vorher manuell in einem eigenen Slot speichern.</p>`,
+  ask(`<h3>${esc(f('Achtung bei „{0}“', d(m.name)))}</h3>${D.ponr[id]?`<p><b>${t('Point of No Return.')}</b> ${t('Verloren geht:')} ${D.ponr[id].lost.map(l=>esc(d(l))).join(', ')}.</p>`:''}
+    ${open.length?`<p>${t('Noch offen und danach nicht mehr möglich:')}</p><ul>${open.map(x=>`<li>${esc(d(x.name))}</li>`).join('')}</ul>`:''}<p class="muted">${t('Tipp: Vorher manuell in einem eigenen Slot speichern.')}</p>`,
     'Trotzdem abhaken', done);
 }
 
@@ -333,16 +352,16 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.finish) finish(b.dataset.finish, true);
+  if (b.dataset.lang) { S.lang = b.dataset.lang; save(); render(); }
+  else if (b.dataset.finish) finish(b.dataset.finish, true);
   else if (b.dataset.reveal) { S.show[b.dataset.reveal] = true; save(); render(); }
   else if (b.dataset.filt) { S.filt = b.dataset.filt; save(); render(); }
-  else if (b.id === 'exp') { const io = document.getElementById('io'); io.value = JSON.stringify({done:S.done,md:S.md,sd:S.sd,ud:S.ud,vd:S.vd,xd:S.xd}); io.select(); try { navigator.clipboard.writeText(io.value).then(()=>{b.textContent='Kopiert';}, ()=>{}); } catch (err) {} }
-  else if (b.id === 'imp') { try { const o = JSON.parse(document.getElementById('io').value); ['done','md','sd','ud','vd','xd'].forEach(k => { if (o[k] && typeof o[k]==='object') S[k] = o[k]; }); save(); location.hash = 'story'; render(); } catch (err) { b.textContent = 'Ungültige Daten'; } }
-  else if (b.id === 'rst') ask('<h3>Alles zurücksetzen?</h3><p>Der gesamte Fortschritt in diesem Browser wird gelöscht.</p>', 'Zurücksetzen', () => { S = Object.assign(S, {done:{},md:{},sd:{},ud:{},vd:{},xd:{},show:{}}); save(); render(); });
+  else if (b.id === 'exp') { const io = document.getElementById('io'); io.value = JSON.stringify({done:S.done,md:S.md,sd:S.sd,ud:S.ud,vd:S.vd,xd:S.xd}); io.select(); try { navigator.clipboard.writeText(io.value).then(()=>{b.textContent=t('Kopiert');}, ()=>{}); } catch (err) {} }
+  else if (b.id === 'imp') { try { const o = JSON.parse(document.getElementById('io').value); ['done','md','sd','ud','vd','xd'].forEach(k => { if (o[k] && typeof o[k]==='object') S[k] = o[k]; }); save(); location.hash = 'story'; render(); } catch (err) { b.textContent = t('Ungültige Daten'); } }
+  else if (b.id === 'rst') ask(`<h3>${t('Alles zurücksetzen?')}</h3><p>${t('Der gesamte Fortschritt in diesem Browser wird gelöscht.')}</p>`, 'Zurücksetzen', () => { S = Object.assign(S, {done:{},md:{},sd:{},ud:{},vd:{},xd:{},show:{}}); save(); render(); });
 });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
-document.getElementById('stand').textContent = D.stand;
 render();
 try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }

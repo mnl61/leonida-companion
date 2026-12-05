@@ -1,5 +1,5 @@
 // Offline-Cache. Bei Datenupdates VERSION erhöhen.
-const VERSION = 'leonida-v1-2026-12-05';
+const VERSION = 'leonida-v2-2026-12-05';
 const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
